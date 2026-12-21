@@ -259,7 +259,7 @@ function drpNav(dir) {
 
 // ── NAVIGATION ────────────────────────────────────────────────────────────────
 function switchPage(name) {
-  ['dashboard','upload','tracking','bermasalah','setting','ongkir','listcs'].forEach(p => {
+  ['dashboard','upload','harian','tracking','bermasalah','setting','ongkir','listcs'].forEach(p => {
     document.getElementById('page-'+p).classList.toggle('active', p===name);
     // Sidebar nav (desktop)
     const navEl = document.getElementById('nav-'+p);
@@ -268,7 +268,8 @@ function switchPage(name) {
     const bnavEl = document.getElementById('bnav-'+p);
     if (bnavEl) bnavEl.classList.toggle('active', p===name);
   });
-  const titles = { dashboard:'Dashboard', upload:'Upload Order', tracking:'Tracking Order', bermasalah:'Resi Bermasalah', setting:'Setting', ongkir:'Cek Ongkir', listcs:'List CS' };
+  if (name === 'harian') window.loadDaily();
+  const titles = { harian:'Input Harian', dashboard:'Dashboard', upload:'Upload Order', tracking:'Tracking Order', bermasalah:'Resi Bermasalah', setting:'Setting', ongkir:'Cek Ongkir', listcs:'List CS' };
   document.getElementById('topbar-title').textContent = titles[name] || '';
   if (name === 'dashboard')  loadDashboard();
   if (name === 'upload')     { loadHistoryMini(); checkAndShowLockBanner(); }
