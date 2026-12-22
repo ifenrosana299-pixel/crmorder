@@ -1,23 +1,29 @@
-#daily{color-scheme:dark;font:15px/1.5 system-ui,sans-serif;max-width:800px;margin:auto;background:#1c2023;color:#edf6fa;padding:clamp(14px,3vw,28px);border-radius:16px;--line:#404e54;--cyan:#36d0f6}
-#daily *{box-sizing:border-box}
-#daily header{border-bottom:1px solid var(--line);margin-bottom:22px;padding-bottom:20px}
-#daily small{font-weight:700;letter-spacing:.12em;color:#87d8eb}
-#daily h1{font:bold 31px Georgia;margin:6px 0}
-#daily h2{font:bold 16px system-ui;margin:22px 0 12px}
-#daily fieldset{padding:0;border:none;margin:0;min-width:0}
-#daily label{display:grid;gap:6px;font-size:14px;min-width:0}
-#daily :is(input,textarea,select,button){font:inherit;color:inherit;border:1px solid #47565e;border-radius:7px;background:#121517;padding:12px;width:100%;min-width:0}
-#daily textarea{resize:vertical}
-#daily button{background:#283237;cursor:pointer;width:auto;padding:11px 13px}
-#daily :focus-visible{outline:2px solid var(--cyan)}
-#daily nav,#daily article{display:grid;gap:12px;border:1px solid var(--line);border-radius:10px;padding:14px;grid-template-columns:1fr 1fr;margin-bottom:12px}
-#daily nav{grid-template-columns:repeat(3,1fr);margin-top:22px;gap:6px;padding:6px;background:#22292d}
-#daily nav button{padding:12px 3px;font-size:14px}
-#daily [aria-pressed=true]{background:#101517;box-shadow:inset 0 -3px var(--cyan);color:var(--cyan);font-weight:bold}
-#daily .wide,#daily article button{grid-column:1/-1}
-#daily article button{justify-self:end;font-size:14px}
-#daily p{font-size:13px;color:#b8d8e1;margin:20px 0 12px}
-#daily #d-save{width:100%;background:#087793;border-color:#18b2d7;font-weight:bold;color:white}
-#daily :disabled{cursor:default;opacity:.7}
+#daily{color:var(--text);font-family:var(--font)}
+#daily fieldset{min-width:0;margin:0}
+#daily label{display:grid;gap:6px;min-width:0;font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+#daily :is(input,select){width:100%;min-width:0;min-height:42px;padding:10px 12px;border:1.5px solid var(--border-strong);border-radius:8px;background:var(--bg);color:var(--text);font:14px var(--font)}
+[data-theme="dark"] #daily input{color-scheme:dark}
+#daily :is(input,select):focus{outline:none;border-color:var(--accent)}
+#daily nav{display:flex;gap:6px;border-bottom:1px solid var(--border);margin-bottom:20px}
+#daily nav button{padding:10px 14px 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font:600 13px var(--font);cursor:pointer}
+#daily nav button:hover{color:var(--accent)}
+#daily nav [aria-pressed=true]{color:var(--accent);border-bottom-color:var(--accent)}
+#daily h2{margin-bottom:14px}
+#daily article{display:grid;grid-template-columns:2fr 1fr 1fr auto;align-items:end;gap:14px;margin-bottom:16px}
+#daily article button{color:var(--danger);height:42px}
+#daily article button:hover{background:var(--danger-light)}
+#daily #d-add{color:var(--accent);background:var(--accent-light);border-color:transparent;font-weight:600}
+#daily footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px;border-top:1px solid var(--border);padding-top:16px}
+#daily p{color:var(--muted);font-size:13px;flex:1;min-width:160px}
+#daily p.error{color:var(--danger)}
+#daily #d-save{flex:none}
+#daily [hidden]{display:none}
 .bottom-nav-inner{overflow-x:auto}.bnav-item{min-width:46px}
-@media(max-width:600px){#daily nav{grid-template-columns:repeat(3,1fr)}#daily nav button{font-size:12px}#daily article{padding:10px;gap:9px}}
+@media(max-width:850px){
+ #daily nav button{flex:1;padding:10px 2px;font-size:12px}
+ #daily article{grid-template-columns:1fr 1fr;gap:12px}
+ #daily .wide{grid-column:1/-1}
+ #daily article button{grid-column:1/-1;justify-self:end;height:auto;padding:7px 10px}
+ #daily #d-save{width:100%}
+ #daily fieldset{padding:14px}
+}
