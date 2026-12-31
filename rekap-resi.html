@@ -1,0 +1,57 @@
+<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Rekap pengambilan CS</title>
+<style>
+body{background:#101719;color:#edf6f7;font:15px/1.5 system-ui;margin:auto;padding:4vw;max-width:1150px}a,small{color:#63ddcb}button,input{color:inherit;font:inherit;background:#19282c;padding:10px 14px;border:1px solid #3a5057;border-radius:9px;margin:3px;cursor:pointer;color-scheme:dark}button[aria-pressed=true]{background:#12665c;border-color:#68e9cf}section{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;background:#152124}td,th{padding:12px;text-align:left;border-bottom:1px solid #304042}th{color:#7edccc}h1{margin:6px 0}p{color:#b2c8ce}
+</style>
+<small>CRM ADSY TEAM · ADMIN</small><h1>Pengambilan pesanan CS</h1>
+<label>Tanggal pesanan <input id="date" type=date></label>
+<button id="reload">Muat ulang</button> <a href="/" target="_blank" rel="noopener">Login CRM Order</a>
+<p id="msg" role=status></p><nav></nav><section><table></table></section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/auth.js"></script>
+<script>
+(()=>{
+const $=q=>document.querySelector(q),d=$('#date'),msg=$('#msg'),nav=$('nav'),t=$('table')
+d.value=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Jakarta'})
+let version=0,active=location.hash==='#sisa'?1:0
+function clear(){version++;nav.replaceChildren();t.replaceChildren();msg.textContent='Silakan masuk sebagai admin CRM Order dan muat ulang.'}
+let uid;sb.auth.onAuthStateChange((e,s)=>{if(e==='SIGNED_OUT'||(uid&&uid!==s?.user.id))clear();uid=s?.user.id})
+async function load(){
+ clear()
+ if(!d.value||!d.validity.valid)return
+ const v=version
+ msg.textContent='Memeriksa akses…'
+ try{
+ const {data:{session}}=await sb.auth.getSession()
+ if(v!==version)return
+ if(!session){clear();return}
+ const {data:x,error}=await sb.rpc('br_live_rekap',{h:d.value})
+ if(v!==version)return
+ if(error)throw error
+ const names=new Map(x.agents.map(a=>[a.id,a.nama]))
+ const pending=x.rows.filter(r=>!r.agent&&!r.kendala),held=x.rows.filter(r=>!r.agent&&r.kendala)
+ const h=['ID pesanan','CS','Produk']
+ const line=r=>[r.id||r.pesanan,r.cs,r.produk]
+ const groups=[
+ ['Sudah diambil',[...h,'Agent','Waktu WIB'],x.log.map(r=>[...line(r),names.get(r.agent)||'Akun lama',new Date(r.diambil).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})])],
+ ['Belum diambil',h,pending.map(line)],
+ ['Tertahan',[...h,'Alasan'],held.map(r=>[...line(r),r.kendala])],
+ ['Agent tanpa pengambilan',['Agent aktif'],x.agents.filter(a=>a.aktif&&!x.log.some(l=>l.agent===a.id)).map(a=>[a.nama])]]
+ function show(i){
+ active=i
+ Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ t.replaceChildren()
+ const [,cols,rows]=groups[i]
+ for(const [k,line] of [cols,...rows].entries()){
+ const tr=t.insertRow()
+ for(const s of line){const c=document.createElement(k?'td':'th');c.textContent=s;tr.append(c)}
+ }
+ msg.textContent=(rows.length?rows.length+' baris':'Tidak ada data')+' · '+x.rows.length+' pesanan CS pada tanggal ini. Agent tanpa pengambilan belum tentu mendapat jatah OO.'
+ }
+ groups.forEach(([title,,rows],i)=>{const b=document.createElement('button');b.textContent=title+' · '+rows.length;b.onclick=()=>show(i);nav.append(b)})
+ show(active)
+ }catch(e){if(v===version)msg.textContent=e.message==='akses'?'Akun ini belum mendapat akses admin Bagi Resi.':'Gagal memuat. Periksa koneksi dan instalasi Bagi Resi.'}
+}
+$('#reload').onclick=d.onchange=load
+load()
+})()
+</script></html>
