@@ -36,7 +36,7 @@
     <div class="nav-item" id="nav-upload" onclick="switchPage('upload')">
       <span class="nav-icon">📝</span> Upload Order
     </div>
-    <div class="nav-item" id="nav-jatah" onclick="switchPage('jatah')"><span class="nav-icon">📦</span> Ambil Data CS</div>
+    <div class="nav-item" id="nav-jatah" onclick="switchPage('jatah')"><span class="nav-icon">📦</span> Ambil Data CS & CRM</div>
     <div class="nav-item" id="nav-harian" onclick="switchPage('harian')"><span class="nav-icon">🗓️</span> Input Harian</div>
     <div class="nav-item" id="nav-tracking" onclick="switchPage('tracking')">
       <span class="nav-icon">📦</span> Tracking Order
@@ -214,14 +214,14 @@
  <div id="ooq-identity" style="padding:12px 16px;border-left:4px solid #14b8a6;background:#14b8a616;margin:12px 0;border-radius:8px">
  <strong id="ooq-user">Memeriksa akun…</strong>
  </div>
- <p class="page-sub">OO hanya panduan. Nama lengkap, nomor HP dan resi lengkap terbuka setelah pengambilan.</p>
+ <p class="page-sub">Tanggal OO mengikuti tanggal input di Laporan CRM. OO hanya panduan untuk CS. Pesanan CRM hanya untuk akun penginput. Nama lengkap, nomor HP dan resi lengkap terbuka setelah pengambilan.</p>
  <div class="card" style="overflow:auto">
  <style>
  #page-jatah .oqbar{display:flex;align-items:end;flex-wrap:wrap;gap:12px}
  #page-jatah .oqbar label{display:grid;gap:6px;flex:1;min-width:140px;font-weight:600;font-size:13px}
  #page-jatah .oqbar :is(select,input){border:1px solid #82979977;border-radius:9px;height:40px;background:transparent;color:inherit;padding:0 10px;width:100%}
  #page-jatah option{color:#172434;background:white}
- #ooq-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}
+ #ooq-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
  #ooq-tabs button{cursor:pointer;text-align:left;border-radius:12px;padding:12px;color:inherit;background:transparent;border:1px solid #82979966;font:inherit;font-size:13px}
  #ooq-tabs button[aria-pressed=true]{background:#115e59;color:white;border-color:#115e59}
  #ooq-tabs b{display:block;font-size:24px;margin-top:5px}
@@ -237,15 +237,30 @@
  #ooq-grid input{accent-color:#0d9488;width:17px;height:17px}
  #ooq-grid tbody tr:has(:checked){background:#14b8a629}
  #ooq-grid tbody tr:has(input){cursor:pointer}
+ #ooq-tabs button:last-child{border-color:#f09654;color:#f09654}
+ #ooq-tabs button:last-child[aria-pressed=true]{background:#392820;color:#ffbf89}
+ @media(max-width:680px){#ooq-tabs{grid-template-columns:1fr 1fr}}
+ #ooq-dialog{margin:auto;padding:24px;width:min(490px,94vw);background:#1b1e29;color:#f2f4ff;border:1px solid #424655;border-radius:16px}
+ #ooq-dialog::backdrop{background:#080a12aa}
+ #ooq-dialog form,#ooq-dialog label{display:grid;gap:12px}
+ #ooq-dialog select,#ooq-dialog textarea{padding:12px;border:1px solid #474d63;border-radius:8px;color:inherit;background:#11141e;font:inherit;width:100%}
+ #ooq-dialog [hidden]{display:none}
  #ooq-msg{font-size:13px;line-height:1.6}
  </style>
  <div class="oqbar">
- <label>Tanggal pesanan<input type="date" id="ooq-date"></label>
- <label>Nama CS<select id="ooq-cs"></select></label>
+ <label>Tanggal OO<input type="date" id="ooq-date"></label>
+ <label>CS / Agent CRM<select id="ooq-cs"></select></label>
  <label>Produk<select id="ooq-sku"></select></label>
  <button class="btn-primary" id="ooq-load">↻ Muat ulang</button>
  </div>
- <div id="ooq-tabs"><button>Semua<b>–</b></button><button>Tersedia<b>–</b></button><button>Milik saya<b>–</b></button></div>
+ <div id="ooq-tabs"><button>Semua<b>–</b></button><button>Tersedia<b>–</b></button><button>Milik saya<b>–</b></button><button>Bermasalah<b>–</b></button></div>
+ <dialog id="ooq-dialog"><form>
+ <h2></h2><b id="ooq-reason" style="color:#ffbf89"></b><p id="ooq-hint"></p>
+ <label>Pilihan tindakan<select></select></label>
+ <label>Catatan untuk admin<textarea required minlength="3" maxlength="300" rows="4" placeholder="Tulis hasil pemeriksaan tanpa data pribadi pelanggan"></textarea></label>
+ <p role="status" id="ooq-reply"></p>
+ <div style="display:flex;justify-content:space-between"><button type="button" class="btn-primary" id="ooq-cancel">Tutup</button><button type="submit" class="btn-primary">Kirim ke admin</button></div>
+ </form></dialog>
  <input id="ooq-find" type="search" placeholder="Cari ID, CS, pelanggan, resi atau kabupaten" aria-label="Cari pesanan" style="color:inherit;background:transparent;width:100%;border:1px solid #82979977;border-radius:8px;padding:10px">
  <p id="ooq-msg"  role="status" style="margin:16px 0"></p>
  <button class="btn-primary" id="ooq-all">Pilih semua</button>
@@ -999,9 +1014,9 @@ Keterangan: Bonus masker"></textarea>
   </div>
 </div>
 
-<script src="js/app.js?v=br1"></script>
+<script src="js/app.js?v=br3"></script>
 <script src="js/write-excel-file.min.js"></script>
-<script src="js/jatah.js?v=br2"></script>
+<script src="js/jatah.js?v=br4"></script>
 <script src="js/harian.js"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@
  let rows=[],busy=false
  let expired=false
  function clear(){
-  expired=true;rows=[];show()
+  expired=true;el("dialog").close();rows=[];show()
   el('user').textContent='Sesi berubah. Masuk kembali.'
   msg.textContent='Muat ulang halaman untuk memakai akun baru.'
  }
@@ -24,7 +24,7 @@
  const find=el('find')
  find.oninput=()=>show()
  const subset=()=>rows.filter(r=>[r.id,r.label,r.cs,r.nama,r.inisial,r.resi,r.akhir_resi,r.kabupaten,r.produk].join(' ').toLowerCase().includes(find.value.trim().toLowerCase())&&(!cs.value||cs.value===r.cs)&&(!sku.value||sku.value===r.produk))
- const filtered=()=>subset().filter(r=>!tab||(tab===2)===!!r.diambil)
+ const filtered=()=>subset().filter(r=>!r.kendala&&(!tab||(tab===2)===!!r.diambil))
  tabs.forEach((b,i)=>b.onclick=()=>{tab=i;show()})
  const selected=()=>Array.from(el('body').querySelectorAll(':checked'),x=>x.value)
  const time=r=>r.diambil?new Date(r.diambil).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'Tersedia'
@@ -67,20 +67,77 @@
   }
   return lines
  }
+ const dialog=el('dialog')
+ function inspect(r){
+  if(expired||busy)return
+  const form=dialog.querySelector('form'),select=form.querySelector('select'),note=form.querySelector('textarea'),submit=form.querySelector('[type=submit]')
+  const locked=!!r.tindakan||r.aksi==='tahan'
+  dialog.querySelector('h2').textContent='Periksa pesanan #'+r.id
+  el('reason').textContent=[r.produk,r.akhir_resi,r.kendala].join(' · ')
+  el('hint').textContent=r.kendala==='Nama pelanggan berbeda'?'Tanggal, nomor HP dan akun penginput cocok dengan satu input KIRIM. Periksa perbedaan nama sebelum mengajukan.':'Data sumber perlu diperbaiki sebelum pesanan bisa dibagikan.'
+  const choices=['Laporkan kesalahan data','Tidak perlu dibagikan']
+  if(r.kendala==='Nama pelanggan berbeda')choices.unshift('Ajukan masuk Bagi Resi')
+  select.replaceChildren(...choices.map(t=>new Option(t,t)))
+  if(r.tindakan)select.value=r.tindakan
+  note.value=r.catatan||''
+  select.disabled=note.disabled=locked
+  submit.hidden=locked
+  submit.disabled=false
+  el('reply').textContent=r.aksi==='tahan'?'Ditahan admin':r.tindakan?'Menunggu admin':''
+  form.onsubmit=async e=>{
+   e.preventDefault()
+   if(locked||submit.disabled||expired||busy)return
+   const catatan=note.value.trim()
+   if(catatan.length<3){el('reply').textContent='Tulis minimal 3 karakter.';return}
+   submit.disabled=true
+   dialog.oncancel=e=>e.preventDefault()
+   el('cancel').disabled=true
+   try{
+    await verify()
+    if(expired)return
+    const {error}=await sb.rpc('br_ajukan',{h:day.value,order_id:r.id,versi:r.versi,tindakan:select.value,catatan})
+    if(error)throw error
+    dialog.close()
+    await load()
+   }catch{el('reply').textContent='Pengajuan belum terkonfirmasi. Tutup lalu muat ulang untuk memeriksa status.'}
+   finally{dialog.oncancel=null;el('cancel').disabled=false;submit.disabled=false}
+  }
+  dialog.showModal()
+ }
+ el('cancel').onclick=()=>dialog.close()
+ function problems(list){
+  const head=el('head')
+  head.replaceChildren()
+  for(const name of ['ID pesanan','Produk','Resi','Kendala','Status','Tindakan']){
+   const th=document.createElement('th');th.textContent=name;head.append(th)
+  }
+  msg.textContent=list.length?list.length+' pesanan bermasalah milikmu. Pilih Periksa untuk mengirim catatan ke admin.':'Tidak ada pesanan bermasalah sesuai filter.'
+  for(const r of list){
+   const tr=el('body').insertRow()
+   const state=r.aksi==='tahan'?'Ditahan admin':r.tindakan?'Menunggu admin':'Perlu diperiksa'
+   for(const v of [r.id,r.produk,r.akhir_resi,r.kendala,state])tr.insertCell().textContent=v
+   const btn=document.createElement('button')
+   btn.className='btn-primary';btn.textContent=state==='Perlu diperiksa'?'Periksa':'Detail'
+   btn.onclick=()=>inspect(r);tr.insertCell().append(btn)
+  }
+  buttons()
+ }
  function show(info=''){
   const body=el('body'),list=filtered(),mine=list.filter(r=>r.diambil).length
-  const base=subset(),owned=base.filter(x=>x.diambil).length
+  const base=subset(),issues=base.filter(r=>r.kendala),owned=base.filter(x=>x.diambil).length
   tabs.forEach((b,i)=>{
    b.setAttribute('aria-pressed',String(i===tab))
-   b.querySelector('b').textContent=[base.length,base.length-owned,owned][i]
+   b.querySelector('b').textContent=[base.length,base.length-owned-issues.length,owned,issues.length][i]
   })
   body.replaceChildren()
+  for(const btn of [all,reset,take,save,excel])btn.style.display=tab===3?'none':''
+  if(tab===3)return problems(issues)
   msg.textContent=info+' '+(list.length-mine)+' tersedia · '+mine+' milik saya. '+(mine?'CSV dan Excel berisi semua pesanan milik saya sesuai filter.':'Pilih hingga 500 pesanan, lalu klik Ambil pilihan untuk mengunduh CSV atau Excel.')
   if(!list.length)msg.textContent=info+' Belum ada pesanan untuk pilihan ini.'
   const preview=list.some(r=>r.inisial||r.akhir_resi)||mine
   const [,...cells]=sheet(list)
   const head=el('head');head.replaceChildren()
-  const titles=['Pilih','ID pesanan','CS','Produk']
+  const titles=['Pilih','ID pesanan','CS / CRM','Produk']
   if(preview)titles.push('Pelanggan','Resi','Kabupaten','Total COD','Ekspedisi')
   titles.push('Aturan OO','Status','Pengambilan')
   if(mine)titles.push('No HP','Kelurahan','Kecamatan','Provinsi','ADV','Promo','Keluhan','Dashboard')
@@ -121,14 +178,14 @@
    if(error)throw error
    if(owner.id!==currentUser?.id||expired)throw Error()
    el('user').textContent='Pengambilan atas nama '+owner.nama
-   rows=data.rows
+   rows=[...data.rows,...(data.issues||[])]
    const prev=sku.value
    sku.replaceChildren(new Option('Semua produk',''))
    for(const item of [...new Set(rows.map(r=>r.produk))].sort())sku.add(new Option(item,item))
    if([...sku.options].some(o=>o.value===prev))sku.value=prev
    if(ids&&data.baru.length)tab=2
    const before=cs.value
-   cs.replaceChildren(new Option('Semua CS',''))
+   cs.replaceChildren(new Option('Semua CS / CRM',''))
    for(const [key,label] of new Map(rows.map(r=>[r.cs,r.label||r.cs])))cs.add(new Option(label,key))
    if(before&&!rows.some(r=>r.cs===before))cs.add(new Option(before,before))
    cs.value=before
@@ -144,9 +201,10 @@
  cs.onchange=sku.onchange=()=>show()
  day.onchange=()=>{find.value='';sku.replaceChildren();tab=0;rows=[];cs.replaceChildren();show();if(day.value)load()}
  take.onclick=()=>{const ids=selected()
+  const own=rows.filter(r=>ids.includes(String(r.id))&&r.oo==='Input CRM sendiri').length
   const match=rows.filter(r=>ids.includes(r.id)&&r.oo==='Sesuai OO').length
   const off=rows.filter(r=>ids.includes(r.id)&&r.oo==='Di luar OO').length
-  if(ids.length&&confirm(match+' sesuai OO, '+off+' di luar OO, '+(ids.length-match-off)+' belum diatur. Ambil '+ids.length+' pesanan?'))load(ids)}
+  if(ids.length&&confirm(own+' input CRM sendiri, '+match+' sesuai OO, '+off+' di luar OO, '+(ids.length-match-off-own)+' belum diatur. Ambil '+ids.length+' pesanan?'))load(ids)}
  el('load').onclick=()=>load()
  window.loadJatah=()=>load()
  save.onclick=()=>download('csv')

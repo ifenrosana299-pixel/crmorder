@@ -270,7 +270,7 @@ function switchPage(name) {
   });
   if (name === 'harian') window.loadDaily();
   if(name==='jatah')window.loadJatah();
-  const titles = { jatah:'Ambil Data CS', harian:'Input Harian', dashboard:'Dashboard', upload:'Upload Order', tracking:'Tracking Order', bermasalah:'Resi Bermasalah', setting:'Setting', ongkir:'Cek Ongkir', listcs:'List CS' };
+  const titles = { jatah:'Ambil Data CS & CRM', harian:'Input Harian', dashboard:'Dashboard', upload:'Upload Order', tracking:'Tracking Order', bermasalah:'Resi Bermasalah', setting:'Setting', ongkir:'Cek Ongkir', listcs:'List CS' };
   document.getElementById('topbar-title').textContent = titles[name] || '';
   if (name === 'dashboard')  loadDashboard();
   if (name === 'upload')     { loadHistoryMini(); checkAndShowLockBanner(); }
