@@ -28,20 +28,29 @@
  tabs.forEach((b,i)=>b.onclick=()=>{tab=i;show()})
  const selected=()=>Array.from(el('body').querySelectorAll(':checked'),x=>x.value)
  const time=r=>r.diambil?new Date(r.diambil).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'Tersedia'
- const all=el('all')
+ const all=el('all'),reset=el('reset'),excel=el('excel')
+ const limit=500
+ let exporting=false
+ const boxes=()=>Array.from(el('body').querySelectorAll('input'))
  all.onclick=()=>{
-  const boxes=Array.from(el('body').querySelectorAll('input'))
-  const check=!boxes.some(x=>x.checked)
-  boxes.forEach((x,i)=>x.checked=check&&i<500)
+  let room=limit-selected().length
+  for(const box of boxes()){
+   if(!room)break
+   if(!box.checked){box.checked=true;room--}
+  }
   buttons()
  }
+ reset.onclick=()=>{boxes().forEach(box=>box.checked=false);buttons()}
  function buttons(){
-  const n=selected().length
-  all.disabled=busy||!filtered().some(r=>!r.diambil)
-  all.textContent=n?'Batal pilih':'Pilih tersedia'
+  const n=selected().length,available=boxes()
+  const count=Math.min(limit,available.length)
+  all.disabled=busy||n>=count
+  all.textContent=available.length>limit?'Pilih 500':'Pilih semua ('+count+')'
+  reset.disabled=busy||!n
+  available.forEach(box=>box.disabled=!box.checked&&n>=limit)
   take.textContent='Ambil pilihan ('+n+')'
-  take.disabled=busy||!n||n>500
-  save.disabled=busy||!filtered().some(r=>r.diambil)
+  take.disabled=busy||!n||n>limit
+  save.disabled=excel.disabled=busy||exporting||!filtered().some(r=>r.diambil)
  }
  function sheet(list){
   const lines=[['Tanggal','Nama Customer','No HP','Produk 1','Jumlah','Produk 2','Jumlah 2','CS','RESI','TOTAL COD','CRM','EKSPEDISI','KELURAHAN','KECAMATAN','KABUPATEN','PROVINSI','ADV','PROMO','KELUHAN','DASHBOARD']]
@@ -66,7 +75,7 @@
    b.querySelector('b').textContent=[base.length,base.length-owned,owned][i]
   })
   body.replaceChildren()
-  msg.textContent=info+' '+(list.length-mine)+' tersedia · '+mine+' milik saya. Pilih hingga 500 pesanan. CSV berisi semua milik saya sesuai filter.'
+  msg.textContent=info+' '+(list.length-mine)+' tersedia · '+mine+' milik saya. '+(mine?'CSV dan Excel berisi semua pesanan milik saya sesuai filter.':'Pilih hingga 500 pesanan, lalu klik Ambil pilihan untuk mengunduh CSV atau Excel.')
   if(!list.length)msg.textContent=info+' Belum ada pesanan untuk pilihan ini.'
   const preview=list.some(r=>r.inisial||r.akhir_resi)||mine
   const [,...cells]=sheet(list)
@@ -140,15 +149,40 @@
   if(ids.length&&confirm(match+' sesuai OO, '+off+' di luar OO, '+(ids.length-match-off)+' belum diatur. Ambil '+ids.length+' pesanan?'))load(ids)}
  el('load').onclick=()=>load()
  window.loadJatah=()=>load()
- save.onclick=async()=>{
-  try{await verify()}catch{clear();return}
-  if(expired||busy)return
-  const list=filtered().filter(r=>r.diambil)
-  const lines=sheet(list)
-  const csv=lines.map(row=>row.map(v=>'"'+String(v??'').replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')
-  const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}))
-  a.download='Data-CS-'+day.value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ save.onclick=()=>download('csv')
+ excel.onclick=()=>download('xlsx')
+ async function download(format){
+  if(expired||busy||exporting)return
+  exporting=true
+  buttons()
+  try{
+   try{await verify()}catch{clear();return}
+   if(expired||busy)return
+   const list=filtered().filter(r=>r.diambil)
+   if(!list.length)return
+   const lines=sheet(list),date=day.value
+   let blob
+   if(format==='xlsx'){
+    const cells=lines.map((row,i)=>row.map((v,j)=>{
+     if(!i)return {value:v,fontWeight:'bold',backgroundColor:'#155E56',color:'#FFFFFF'}
+     if([4,6,9].includes(j)&&/^\d+(\.\d+)?$/.test(String(v)))return {type:Number,value:Number(v)}
+     return {type:String,value:String(v??'')}
+    }))
+    const columns=[15,30,21,16,12,16,13,22,26,17,22,18,23,23,24,25,20,18,35,25].map(width=>({width}))
+    blob=await writeXlsxFile(cells,{columns,stickyRowsCount:1,sheet:'Data CS'})
+   }else{
+    const csv=lines.map(row=>row.map(v=>'"'+String(v??'').replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')
+    blob=new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'})
+   }
+   if(expired)return
+   const a=document.createElement('a')
+   a.href=URL.createObjectURL(blob)
+   a.download='Data-CS-'+date+'.'+format
+   a.click()
+   setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+  }catch{
+   msg.textContent='Unduhan gagal. Muat ulang dan coba lagi dari Milik saya.'
+  }finally{exporting=false;buttons()}
  }
  buttons()
 })()
