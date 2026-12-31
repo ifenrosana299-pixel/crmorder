@@ -248,9 +248,11 @@
  <div id="ooq-tabs"><button>Semua<b>–</b></button><button>Tersedia<b>–</b></button><button>Milik saya<b>–</b></button></div>
  <input id="ooq-find" type="search" placeholder="Cari ID, CS, pelanggan, resi atau kabupaten" aria-label="Cari pesanan" style="color:inherit;background:transparent;width:100%;border:1px solid #82979977;border-radius:8px;padding:10px">
  <p id="ooq-msg"  role="status" style="margin:16px 0"></p>
- <button class="btn-primary" id="ooq-all">Pilih tersedia</button>
+ <button class="btn-primary" id="ooq-all">Pilih semua</button>
+ <button class="btn-primary" id="ooq-reset">Batal pilih</button>
  <button class="btn-primary" id="ooq-get">Ambil</button>
  <button class="btn-primary" id="ooq-download">Unduh CSV</button>
+ <button class="btn-primary" id="ooq-excel">Unduh Excel (.xlsx)</button>
  <style>#ooq-grid{overflow:auto;max-height:60vh;margin-top:16px}#ooq-grid table{white-space:nowrap;border-collapse:separate;border-spacing:0}#ooq-grid td,#ooq-grid th{padding:10px;border-bottom:1px solid #72889b44;text-align:left}#ooq-grid th{position:sticky;top:0;background:#155e56;color:white}#ooq-grid tr:hover{background:#0aa28d16}</style>
  <div id="ooq-grid"><table><thead><tr id="ooq-head"></tr></thead><tbody id="ooq-body"></tbody></table></div>
  </div></section>
@@ -998,7 +1000,8 @@ Keterangan: Bonus masker"></textarea>
 </div>
 
 <script src="js/app.js?v=br1"></script>
-<script src="js/jatah.js?v=br1"></script>
+<script src="js/write-excel-file.min.js"></script>
+<script src="js/jatah.js?v=br2"></script>
 <script src="js/harian.js"></script>
 </body>
 </html>
