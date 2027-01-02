@@ -568,7 +568,7 @@ async function loadDashboardAlerts(masukList) {
 function renderDashTable(orders) {
   const tbody = document.getElementById('dash-tbody');
   if (!orders.length) {
-    tbody.innerHTML = '<tr><td colspan="12" class="empty-state">Belum ada orderan hari ini. Yuk mulai input!</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="13" class="empty-state">Belum ada orderan hari ini. Yuk mulai input!</td></tr>';
     return;
   }
   tbody.innerHTML = orders.map((r, i) => {
@@ -592,6 +592,7 @@ function renderDashTable(orders) {
     const ssBtn  = buildSSBtn(r);
 
     return `<tr class="${rowClass}">
+      <td style="white-space:nowrap;font-family:monospace">${r.order_id_customer || "—"}</td>
       <td style="font-family:var(--mono);color:var(--muted)">${i+1}</td>
       <td style="font-family:var(--mono)">${waktu}</td>
       <td title="${r.nama||''}">${r.nama||'—'}</td>
@@ -637,6 +638,7 @@ function renderOrderCards(orders) {
     const ssBtn = buildSSBtn(r);
 
     return `<div class="order-card ${cardClass}">
+      <div style="font-family:monospace">Order ID Customer · ${r.order_id_customer || "—"}</div>
       <div class="oc-header">
         <span class="oc-nama">${i+1}. ${r.nama||'—'}</span>
         <span class="oc-waktu">${waktu}</span>
